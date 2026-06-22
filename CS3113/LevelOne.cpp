@@ -105,8 +105,13 @@ void LevelOne::update(float deltaTime)
         --lives;
         mGameState.protagonist->setPosition(spawnPoint);
         PlaySound(mGameState.hitSound);
-        // mGameState.nextSceneID = LEVEL_B;
+        // mGameState.nextSceneID = LEVEL_TWO;
+    }
 
+    if (mGameState.protagonist->getPosition().y < 0)
+    {
+        PlaySound(mGameState.keySound);
+        mGameState.nextSceneID = LEVEL_TWO;
     }
 }
 

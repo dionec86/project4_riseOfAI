@@ -7,11 +7,11 @@ LevelTwo::~LevelTwo() { shutdown(); }
 
 void LevelTwo::initialise()
 {
-    spawnPoint = mOrigin;
+    spawnPoint = {mOrigin.x, mOrigin.y + 3 * TILE_DIMENSION };
 
     mGameState.nextSceneID = NO_SCENE;
 
-    mGameState.bgTexture = LoadTexture("assets/game/levelOne/background.png");
+    mGameState.bgTexture = LoadTexture("assets/game/levelTwo/background.png");
 
     mGameState.bgm = LoadMusicStream("assets/game/Fuzzball Parade.mp3");
     SetMusicVolume(mGameState.bgm, 1.5f);
@@ -23,7 +23,7 @@ void LevelTwo::initialise()
     mGameState.map = new Map(
         LEVEL_WIDTH, LEVEL_HEIGHT,   // map grid cols & rows
         (unsigned int *) mLevelData, // grid data
-        "assets/game/levelOne/blocks.png",   // texture filepath
+        "assets/game/levelTwo/blocks2.png",   // texture filepath
         TILE_DIMENSION,              // tile size
         3, 1,                        // texture cols & rows
         mOrigin                      // in-game origin
@@ -42,7 +42,7 @@ void LevelTwo::initialise()
 
     // Assets from @see https://sscary.itch.io/the-adventurer-female
     mGameState.protagonist = new Entity(
-        { spawnPoint.x, spawnPoint.y }, // position
+        { spawnPoint.x, spawnPoint.y}, // position
         { 45.0f, 45.0f },                         // scale
         "assets/game/basketSheet.png",                      // texture file address
         ATLAS,                                       // single image or atlas?
@@ -105,8 +105,11 @@ void LevelTwo::update(float deltaTime)
         --lives;
         mGameState.protagonist->setPosition(spawnPoint);
         PlaySound(mGameState.hitSound);
-        // mGameState.nextSceneID = LEVEL_B;
-
+    }
+    if (mGameState.protagonist->getPosition().y < 0)
+    {
+        PlaySound(mGameState.keySound);
+        mGameState.nextSceneID = LEVEL_THREE;
     }
 }
 

@@ -15,8 +15,9 @@
 
 enum AppStatus   { TERMINATED, RUNNING         };
 enum TextureType { SINGLE, ATLAS               };
-enum SceneID     { NO_SCENE = -1, LEVEL_ONE, LEVEL_TWO, LEVEL_THREE, START_SCREEN, WIN_SCREEN, LOSE_SCREEN};
+enum SceneID     { NO_SCENE = -1, LEVEL_ONE, LEVEL_TWO, LEVEL_THREE, START, WIN, LOSE};
 
+const int maxLives = 4;
 extern int lives;
 
 

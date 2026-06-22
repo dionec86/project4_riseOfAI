@@ -15,6 +15,21 @@ ifeq ($(wildcard CS3113/Entity.cpp),CS3113/Entity.cpp)
     SRCS += CS3113/Entity.cpp
 endif
 
+# Add the StartScreen library if it exists
+ifeq ($(wildcard CS3113/StartScreen.cpp),CS3113/StartScreen.cpp)
+    SRCS += CS3113/StartScreen.cpp
+endif
+
+# Add the LoseScreen library if it exists
+ifeq ($(wildcard CS3113/LoseScreen.cpp),CS3113/LoseScreen.cpp)
+    SRCS += CS3113/LoseScreen.cpp
+endif
+
+# Add the WinScreen library if it exists
+ifeq ($(wildcard CS3113/WinScreen.cpp),CS3113/WinScreen.cpp)
+    SRCS += CS3113/WinScreen.cpp
+endif
+
 # Add the LevelOne library if it exists
 ifeq ($(wildcard CS3113/LevelOne.cpp),CS3113/LevelOne.cpp)
     SRCS += CS3113/LevelOne.cpp
@@ -23,6 +38,11 @@ endif
 # Add the LevelTwo library if it exists
 ifeq ($(wildcard CS3113/LevelTwo.cpp),CS3113/LevelTwo.cpp)
     SRCS += CS3113/LevelTwo.cpp
+endif
+
+# Add the LevelThree library if it exists
+ifeq ($(wildcard CS3113/LevelThree.cpp),CS3113/LevelThree.cpp)
+    SRCS += CS3113/LevelThree.cpp
 endif
 
 # Add the Map library if it exists

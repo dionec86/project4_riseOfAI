@@ -5,7 +5,7 @@
 
 struct GameState
 {
-    Entity* protagonist;
+    Entity* protagonist = nullptr;
     Entity* key;
     std::vector<Entity*> enemies;
     Map    *map;

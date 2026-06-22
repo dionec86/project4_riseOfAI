@@ -15,7 +15,7 @@ I used chatGpt in the project for the below purposes:
 - Simplifying camera control using min(), max()
 */
 
-#include "CS3113/LevelOne.h"
+#include "CS3113/StartScreen.h"
 
 // Global Constants
 constexpr int SCREEN_WIDTH = 1000, SCREEN_HEIGHT = 600, FPS = 120;
@@ -29,7 +29,6 @@ AppStatus gAppStatus     = RUNNING;
 float     gPreviousTicks = 0.0f, gTimeAccumulator = 0.0f;
 
 Camera2D gCamera = { 0 };
-
 Scene                     *gCurrentScene = nullptr;
 std::map<SceneID, Scene *> gLevels       = {};
 
@@ -104,7 +103,11 @@ void switchToScene(Scene *scene)
     if (gCurrentScene) gCurrentScene->shutdown();
     gCurrentScene = scene;
     gCurrentScene->initialise();
-    gCamera.target = gCurrentScene->getState().protagonist->getPosition();
+
+    if (gCurrentScene->getState().protagonist != nullptr) 
+        gCamera.target = gCurrentScene->getState().protagonist->getPosition();
+    else gCamera.target = ORIGIN;
+
 }
 
 void initialise()
@@ -114,35 +117,65 @@ void initialise()
 
     gHeartTexture = LoadTexture("assets/game/heart.png");
 
+    gLevels[START] = new StartScreen(ORIGIN, "#faff6c");
+    gLevels[LOSE] = new LoseScreen(ORIGIN, "#303ef6");
+    gLevels[WIN] = new WinScreen(ORIGIN, "#43f952");
     gLevels[LEVEL_ONE] = new LevelOne(ORIGIN, "#011627");
+    gLevels[LEVEL_TWO] = new LevelTwo(ORIGIN, "#ff0004");
+    gLevels[LEVEL_THREE] = new LevelThree(ORIGIN, "#3bffeb");
  
-    switchToScene(gLevels[LEVEL_ONE]);
+    switchToScene(gLevels[START]);
 
     gCamera.offset   = ORIGIN;
     gCamera.rotation = 0.0f;
-    gCamera.zoom     = 1.3f;
+    gCamera.zoom     = 1.0f;
 
     SetTargetFPS(FPS);
 }
 
 void processInput()
 {
-    gCurrentScene->getState().protagonist->resetMovement();
+    /*
+        ----------- SCENE-SWITCHING -----------
+    */
 
-    if (IsKeyDown(KEY_A))
-        gCurrentScene->getState().protagonist->moveLeft();
-    else if (IsKeyDown(KEY_D))
-        gCurrentScene->getState().protagonist->moveRight();
+    // Going to levels by numbers
+    if (IsKeyDown(KEY_ZERO) && gCurrentScene != gLevels[START])
+        switchToScene(gLevels[START]);
+    else if (IsKeyDown(KEY_ONE) && gCurrentScene != gLevels[LEVEL_ONE])
+        switchToScene(gLevels[LEVEL_ONE]);
+    else if (IsKeyDown(KEY_TWO) && gCurrentScene != gLevels[LEVEL_TWO])
+        switchToScene(gLevels[LEVEL_TWO]);
+    else if (IsKeyDown(KEY_THREE) && gCurrentScene != gLevels[LEVEL_THREE])
+        switchToScene(gLevels[LEVEL_THREE]);
+    else if (IsKeyDown(KEY_FOUR) && gCurrentScene != gLevels[LOSE])
+        switchToScene(gLevels[LOSE]);
+    else if (IsKeyDown(KEY_FIVE) && gCurrentScene != gLevels[WIN])
+        switchToScene(gLevels[WIN]);
 
-    if (IsKeyPressed(KEY_W) &&
-        gCurrentScene->getState().protagonist->isCollidingBottom())
-    {
-        gCurrentScene->getState().protagonist->jump();
-        PlaySound(gCurrentScene->getState().jumpSound);
+    if (IsKeyDown(KEY_ENTER) && gCurrentScene == gLevels[START])
+        switchToScene(gLevels[LEVEL_ONE]);
+
+
+    /*
+        ----------- MOVEMENT CONTROLS -----------
+    */
+    if (gCurrentScene->getState().protagonist != nullptr) {
+        gCurrentScene->getState().protagonist->resetMovement();
+        if (IsKeyDown(KEY_A))
+            gCurrentScene->getState().protagonist->moveLeft();
+        else if (IsKeyDown(KEY_D))
+            gCurrentScene->getState().protagonist->moveRight();
+
+        if (IsKeyPressed(KEY_W) &&
+            gCurrentScene->getState().protagonist->isCollidingBottom())
+        {
+            gCurrentScene->getState().protagonist->jump();
+            PlaySound(gCurrentScene->getState().jumpSound);
+        }
+        if (GetLength(gCurrentScene->getState().protagonist->getMovement()) > 1.0f){
+            gCurrentScene->getState().protagonist->normaliseMovement();}
     }
-
-    if (GetLength(gCurrentScene->getState().protagonist->getMovement()) > 1.0f)
-        gCurrentScene->getState().protagonist->normaliseMovement();
 
     if (IsKeyPressed(KEY_Q) || WindowShouldClose()) gAppStatus = TERMINATED;
 }
@@ -166,21 +199,33 @@ void update()
         gCurrentScene->update(FIXED_TIMESTEP);
         deltaTime -= FIXED_TIMESTEP;
 
+        if (gCurrentScene == gLevels[START]) lives = maxLives;
+
+        if (lives <= 0) switchToScene(gLevels[LOSE]);
+
+
+        /* –––––––––CAMERA CONTROL––––––––– */
+
+        gCamera.zoom     = 1.0f;
         /* The below algorithm is adapted from ChatGPT */
-        float halfCameraWidth  = (GetScreenWidth()  / gCamera.zoom) / 2.0f;
-        float halfCameraHeight = (GetScreenHeight() / gCamera.zoom) / 2.0f;
-
-        Vector2 cameraTarget = { 
-            std::max(gCurrentScene->getState().map->getLeftBoundary() + halfCameraWidth,
-                std::min(gCurrentScene->getState().protagonist->getPosition().x, 
-                gCurrentScene->getState().map->getRightBoundary() - halfCameraWidth)), 
-            std::max(
-                gCurrentScene->getState().map->getTopBoundary() + halfCameraHeight,
-                std::min(gCurrentScene->getState().protagonist->getPosition().y, 
-                (gCurrentScene->getState().map->getBottomBoundary() - halfCameraHeight)))
-        };
-
-        panCamera(&gCamera, &cameraTarget);
+        if (gCurrentScene == gLevels[LEVEL_ONE] || 
+            gCurrentScene == gLevels[LEVEL_TWO] ||
+            gCurrentScene == gLevels[LEVEL_THREE]) 
+            {
+                gCamera.zoom     = 1.3f;
+                float halfCameraWidth  = (GetScreenWidth()  / gCamera.zoom) / 2.0f;
+                float halfCameraHeight = (GetScreenHeight() / gCamera.zoom) / 2.0f;
+                Vector2 cameraTarget = { 
+                std::max(gCurrentScene->getState().map->getLeftBoundary() + halfCameraWidth,
+                    std::min(gCurrentScene->getState().protagonist->getPosition().x, 
+                    gCurrentScene->getState().map->getRightBoundary() - halfCameraWidth)), 
+                std::max(
+                    gCurrentScene->getState().map->getTopBoundary() + halfCameraHeight,
+                    std::min(gCurrentScene->getState().protagonist->getPosition().y, 
+                    (gCurrentScene->getState().map->getBottomBoundary() - halfCameraHeight)))
+                };
+                panCamera(&gCamera, &cameraTarget);
+            }
     }
 }
 
@@ -193,7 +238,11 @@ void render()
     gCurrentScene->render();
     EndMode2D();
 
-    renderLives(&gHeartTexture, lives, 40.0f);
+    if (gCurrentScene == gLevels[LEVEL_ONE] || 
+        gCurrentScene == gLevels[LEVEL_TWO] ||
+        gCurrentScene == gLevels[LEVEL_THREE]) {
+            renderLives(&gHeartTexture, lives, 40.0f);
+        }
 
     EndDrawing();
 }
@@ -210,12 +259,15 @@ void shutdown()
 
 int main(void)
 {
-    initialise();
+        initialise();
 
     while (gAppStatus == RUNNING)
     {
+        // LOG("start of running looop");
         processInput();
+        // LOG("Herew1");
         update();
+        // LOG("BLAFO");
         if (gCurrentScene->getState().nextSceneID != NO_SCENE)
         {
             LOG("get out!");

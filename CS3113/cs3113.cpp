@@ -1,6 +1,6 @@
 #include "cs3113.h"
 
-int lives = 4;
+int lives = maxLives;
 
 Color ColorFromHex(const char *hex)
 {
