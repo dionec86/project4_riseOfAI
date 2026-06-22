@@ -40,6 +40,8 @@ private:
     float mJumpingPower = 0.0f;
 
     float mPushback = 40.0f;
+    float mLeftBoundary = 0.0f;
+    float mRightBoundary = GetScreenWidth();
 
     int mSpeed;
     float mAngle;
@@ -51,6 +53,8 @@ private:
 
     EntityStatus mEntityStatus = ACTIVE;
     EntityType   mEntityType;
+
+    AIType  mAIType;
 
     bool isCollidingEdge(int screenWidth) const;
     bool isColliding(Entity *other) const;
@@ -74,6 +78,11 @@ private:
     }
 
     void animate(float deltaTime);
+    void AIActivate(Entity *target, float deltaTime, float leftBoundary, float rightBoundary);
+    void AIPatrol(float deltaTime, float leftBoundary, float rightBoundary);
+    void AILerp(float deltaTime, float leftBoundary, float rightBoundary);
+    void AIFollow(Entity *target, float deltaTime, float leftBoundary, float rightBoundary);
+
 
 public:
     static constexpr int   DEFAULT_SIZE          = 250;
@@ -130,12 +139,19 @@ public:
     float       getAngle()                 const { return mAngle;                 }
     EntityType  getEntityType()            const { return mEntityType;            }
 
+    float getLeftBoundary() const { return mLeftBoundary; }
+    float getRightBoundary() const { return mRightBoundary; }
+
     
     bool isCollidingTop()    const { return mIsCollidingTop;    }
     bool isCollidingBottom() const { return mIsCollidingBottom; }
 
     std::map<AnimationState, std::vector<int>> getAnimationAtlas() const { return mAnimationAtlas; }
 
+    void setLeftBoundary(float leftBoundary)
+        { mLeftBoundary = leftBoundary; }
+    void setRightBoundary(float rightBoundary)
+        { mRightBoundary = rightBoundary; }
     void setPosition(Vector2 newPosition)
         { mPosition = newPosition;                 }
     void setMovement(Vector2 newMovement)

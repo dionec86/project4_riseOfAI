@@ -229,6 +229,43 @@ void Entity::animate(float deltaTime)
     }
 }
 
+void Entity::AIPatrol(float deltaTime, float leftBoundary, float rightBoundary) 
+{
+    if (mPosition.x <= leftBoundary) {
+        mDirection = RIGHT;
+    } else if (mPosition.x >= rightBoundary) {
+        mDirection = LEFT;
+    }
+}
+void Entity::AILerp(float deltaTime, float leftBoundary, float rightBoundary)
+{
+
+}
+void Entity::AIFollow(Entity *target, float deltaTime, float leftBoundary, float rightBoundary)
+{
+
+}
+void Entity::AIActivate(Entity *target, float deltaTime, float leftBoundary, float rightBoundary)
+{
+    switch (mAIType)
+    {
+    case PATROLLER:
+        AIPatrol(deltaTime, mLeftBoundary, mRightBoundary);
+        break;
+    
+    case LERPER:
+        AILerp(deltaTime, mLeftBoundary, mRightBoundary);
+        break;
+
+    case FOLLOWER:
+        AIFollow(target, deltaTime, mLeftBoundary, mRightBoundary);
+        break;
+
+    default:
+        break;
+    }
+}
+
 void Entity::update(
     float   deltaTime,
     Entity *player,
@@ -239,7 +276,7 @@ void Entity::update(
 {
     if (mEntityStatus == INACTIVE) return;
 
-    // if (mEntityType == NPC) AIActivate(player);
+    // if (mEntityType == MOB) AIActivate(player, );
 
     resetColliderFlags();
 
