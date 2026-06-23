@@ -199,8 +199,8 @@ void update()
         gCurrentScene->update(FIXED_TIMESTEP);
         deltaTime -= FIXED_TIMESTEP;
 
+        // Scene logic
         if (gCurrentScene == gLevels[START]) lives = maxLives;
-
         if (lives <= 0) switchToScene(gLevels[LOSE]);
 
 

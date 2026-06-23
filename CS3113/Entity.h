@@ -7,7 +7,7 @@ enum AnimationState { IDLEA, MOVING, JUMPING, HIT        };
 enum Direction      { LEFT, UP, RIGHT, DOWN              }; // For walking
 enum EntityStatus   { ACTIVE, INACTIVE                   };
 enum EntityType     { PLAYER, MOB, KEY, NONE                  };
-enum AIType         { PATROLLER, LERPER, FOLLOWER        };
+enum AIType         { PATROLLER, LERPER, CHARGER        };
 
 class Entity
 {
@@ -78,10 +78,10 @@ private:
     }
 
     void animate(float deltaTime);
-    void AIActivate(Entity *target, float deltaTime, float leftBoundary, float rightBoundary);
-    void AIPatrol(float deltaTime, float leftBoundary, float rightBoundary);
-    void AILerp(float deltaTime, float leftBoundary, float rightBoundary);
-    void AIFollow(Entity *target, float deltaTime, float leftBoundary, float rightBoundary);
+    void AIActivate(Entity *target, float deltaTime);
+    void AIPatrol(float deltaTime);
+    void AILerp(Entity *target, float deltaTime, float lerpFactor);
+    void AICharge(Entity *target, float deltaTime);
 
 
 public:
@@ -148,6 +148,8 @@ public:
 
     std::map<AnimationState, std::vector<int>> getAnimationAtlas() const { return mAnimationAtlas; }
 
+    void setAIType(AIType aiType)
+        { mAIType = aiType; }
     void setLeftBoundary(float leftBoundary)
         { mLeftBoundary = leftBoundary; }
     void setRightBoundary(float rightBoundary)

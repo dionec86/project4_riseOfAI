@@ -65,7 +65,7 @@ void LevelThree::initialise()
     float cockroachWidth = 70.0f;
     float cockroachHeightRatio = 0.6f;
 
-
+    // Top left
     mGameState.enemies.push_back(new Entity(
         { mOrigin.x - 8.5f * TILE_DIMENSION, 
             mOrigin.y - 2.3f * TILE_DIMENSION},                     // position
@@ -73,14 +73,52 @@ void LevelThree::initialise()
         "assets/game/cockroachR.png",                                // texture file address
         MOB                                                         // entity type
     ) );
+    mGameState.enemies[0]->setAIType(PATROLLER);
+    mGameState.enemies[0]->setLeftBoundary( mOrigin.x - 9.2f * TILE_DIMENSION);
+    mGameState.enemies[0]->setRightBoundary( mOrigin.x - 8.3f * TILE_DIMENSION);
+    mGameState.enemies[0]->moveRight();
+    mGameState.enemies[0]->setSpeed(40.0f);
 
+    // Bottom right
     mGameState.enemies.push_back(new Entity(
         { mOrigin.x + 8.0f * TILE_DIMENSION, 
-            mOrigin.y - 2.3f * TILE_DIMENSION},                     // position
+            mOrigin.y + 3.7f * TILE_DIMENSION},                     // position
         { cockroachWidth, cockroachWidth * cockroachHeightRatio },  // scale
         "assets/game/cockroachL.png",                                // texture file address
         MOB                                                         // entity type
     ) );
+    mGameState.enemies[1]->setAIType(PATROLLER);
+    mGameState.enemies[1]->setLeftBoundary( mOrigin.x + 6.5f * TILE_DIMENSION);
+    mGameState.enemies[1]->setRightBoundary( mOrigin.x + 9.2f * TILE_DIMENSION);
+    mGameState.enemies[1]->moveRight();
+    mGameState.enemies[1]->setSpeed(60.0f);
+
+    // Bottom left
+    mGameState.enemies.push_back(new Entity(
+        { mOrigin.x - 8.5f * TILE_DIMENSION, 
+            mOrigin.y + 3.7f * TILE_DIMENSION},                     // position
+        { cockroachWidth, cockroachWidth * cockroachHeightRatio },  // scale
+        "assets/game/cockroachR.png",                                // texture file address
+        MOB                                                         // entity type
+    ) );
+    mGameState.enemies[2]->setAIType(CHARGER);
+    mGameState.enemies[2]->setLeftBoundary( mOrigin.x - 9.2f * TILE_DIMENSION);
+    mGameState.enemies[2]->setRightBoundary( mOrigin.x - 4.5f * TILE_DIMENSION);
+    mGameState.enemies[2]->moveRight();
+    mGameState.enemies[2]->setSpeed(60.0f);
+
+    // Top center
+    mGameState.enemies.push_back(new Entity(
+        { mOrigin.x + 1 * TILE_DIMENSION, 
+            mOrigin.y - 3.3f * TILE_DIMENSION},                     // position
+        { cockroachWidth, cockroachWidth * cockroachHeightRatio },  // scale
+        "assets/game/cockroachR.png",                                // texture file address
+        MOB                                                         // entity type
+    ) );
+    mGameState.enemies[3]->setAIType(LERPER);
+    mGameState.enemies[3]->setLeftBoundary( mOrigin.x - 1.5f * TILE_DIMENSION);
+    mGameState.enemies[3]->setRightBoundary( mOrigin.x + 2.5f * TILE_DIMENSION);
+    // mGameState.enemies[3]->moveRight();
 
     for (Entity* enemy : mGameState.enemies) {
         enemy->setColliderDimensions({cockroachWidth / 2, 
@@ -99,6 +137,15 @@ void LevelThree::update(float deltaTime)
         mGameState.enemies,        // collidable entities
         (LEVEL_WIDTH * TILE_DIMENSION)
     );
+    for (Entity* enemy : mGameState.enemies) {
+        enemy->update(
+            deltaTime,                  // delta time / fixed timestep
+            mGameState.protagonist,     // player
+            nullptr,                    // map
+            {},                         // collidable entities
+            (LEVEL_WIDTH * TILE_DIMENSION) // screen width
+        );
+    }
 
     if (mGameState.protagonist->getPosition().y > END_GAME_THRESHOLD)
     {

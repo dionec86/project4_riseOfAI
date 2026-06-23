@@ -73,6 +73,10 @@ void LevelOne::initialise()
         "assets/game/cockroachR.png",                                // texture file address
         MOB                                                         // entity type
     ) );
+    mGameState.enemies[0]->setAIType(PATROLLER);
+    mGameState.enemies[0]->setLeftBoundary( mOrigin.x - 9.2f * TILE_DIMENSION);
+    mGameState.enemies[0]->setRightBoundary( mOrigin.x - 7.5f * TILE_DIMENSION);
+    mGameState.enemies[0]->moveRight();
 
     mGameState.enemies.push_back(new Entity(
         { mOrigin.x + 8.0f * TILE_DIMENSION, 
@@ -81,10 +85,15 @@ void LevelOne::initialise()
         "assets/game/cockroachL.png",                                // texture file address
         MOB                                                         // entity type
     ) );
+    mGameState.enemies[1]->setAIType(PATROLLER);
+    mGameState.enemies[1]->setLeftBoundary( mOrigin.x + 6.5f * TILE_DIMENSION);
+    mGameState.enemies[1]->setRightBoundary( mOrigin.x + 9.0f * TILE_DIMENSION);
+    mGameState.enemies[1]->moveLeft();
 
     for (Entity* enemy : mGameState.enemies) {
         enemy->setColliderDimensions({cockroachWidth / 2, 
                                         cockroachWidth / 4 * cockroachHeightRatio});
+        enemy->setSpeed(70.0f);
     }
 }
 
@@ -100,12 +109,21 @@ void LevelOne::update(float deltaTime)
         (LEVEL_WIDTH * TILE_DIMENSION)
     );
 
+    for (Entity* enemy : mGameState.enemies) {
+        enemy->update(
+            deltaTime,                  // delta time / fixed timestep
+            mGameState.protagonist,     // player
+            nullptr,                    // map
+            {},                         // collidable entities
+            (LEVEL_WIDTH * TILE_DIMENSION) // screen width
+        );
+    }
+
     if (mGameState.protagonist->getPosition().y > END_GAME_THRESHOLD)
     {
         --lives;
         mGameState.protagonist->setPosition(spawnPoint);
         PlaySound(mGameState.hitSound);
-        // mGameState.nextSceneID = LEVEL_TWO;
     }
 
     if (mGameState.protagonist->getPosition().y < 0)

@@ -229,36 +229,63 @@ void Entity::animate(float deltaTime)
     }
 }
 
-void Entity::AIPatrol(float deltaTime, float leftBoundary, float rightBoundary) 
+void Entity::AIPatrol(float deltaTime) 
 {
-    if (mPosition.x <= leftBoundary) {
-        mDirection = RIGHT;
-    } else if (mPosition.x >= rightBoundary) {
-        mDirection = LEFT;
+    if (mPosition.x <= mLeftBoundary) {
+        moveRight();
+    } else if (mPosition.x >= mRightBoundary) {
+        moveLeft();
     }
 }
-void Entity::AILerp(float deltaTime, float leftBoundary, float rightBoundary)
+void Entity::AILerp(Entity *target, float deltaTime, float lerpFactor)
 {
+    mVelocity = {0.0f, 0.0f};
+    float targetXCoordinate;
+    if (target->getPosition().x > mLeftBoundary && target->getPosition().x < mRightBoundary){ 
+        targetXCoordinate = target->getPosition().x; 
+    } 
+    else if (target->getPosition().x <= mLeftBoundary) { 
+        targetXCoordinate = mLeftBoundary; 
+    } else {        //  if (target->getPosition().x >= mRightBoundary)
+        targetXCoordinate = mRightBoundary; 
+    } 
+    if (mPosition.x > mLeftBoundary && mPosition.x < mRightBoundary){
+        mPosition.x += (target->getPosition().x - mPosition.x) * lerpFactor * deltaTime;
+    } else if (mPosition.x < mLeftBoundary) {mPosition.x = mLeftBoundary + 5.0f;
+    } else if (mPosition.x < mRightBoundary) mPosition.x = mRightBoundary - 5.0f;
+
+    // For later:  switcing L R textures
+    if (Vector2Distance(mPosition, target->getPosition()) > 5.0f) {
+        mDirection = (mPosition.x > target->getPosition().x) ? LEFT : RIGHT;
+    }
+}
+void Entity::AICharge(Entity *target, float deltaTime)
+{
+    if (Vector2Distance(mPosition, target->getPosition()) < 150.0f) { // 3 tiles
+        mSpeed = 140.0f;
+        if (mPosition.x <= mLeftBoundary) {
+            moveRight();
+        } else if (mPosition.x >= mRightBoundary) {
+            moveLeft();
+        }
+    } else { mSpeed = 0.0f; }
 
 }
-void Entity::AIFollow(Entity *target, float deltaTime, float leftBoundary, float rightBoundary)
+void Entity::AIActivate(Entity *target, float deltaTime)
 {
-
-}
-void Entity::AIActivate(Entity *target, float deltaTime, float leftBoundary, float rightBoundary)
-{
+    // LOG("AI actiavted");
     switch (mAIType)
     {
     case PATROLLER:
-        AIPatrol(deltaTime, mLeftBoundary, mRightBoundary);
+        AIPatrol(deltaTime);
         break;
     
     case LERPER:
-        AILerp(deltaTime, mLeftBoundary, mRightBoundary);
+        AILerp(target, deltaTime, 0.5f);
         break;
 
-    case FOLLOWER:
-        AIFollow(target, deltaTime, mLeftBoundary, mRightBoundary);
+    case CHARGER:
+        AICharge(target, deltaTime);
         break;
 
     default:
@@ -276,7 +303,11 @@ void Entity::update(
 {
     if (mEntityStatus == INACTIVE) return;
 
-    // if (mEntityType == MOB) AIActivate(player, );
+    if (mEntityType == MOB) 
+    {
+        AIActivate(player, deltaTime);
+        // To-add: changing texture to L, R when turning
+    }
 
     resetColliderFlags();
 
@@ -296,13 +327,13 @@ void Entity::update(
         mAnimationState = JUMPING;
     }
 
-    mPosition.y += mVelocity.y * deltaTime;
-    checkCollisionY(collidableEntities); // jump on mobs to kill
-    checkCollisionY(map);
-
     mPosition.x += mVelocity.x * deltaTime;
     checkCollisionX(collidableEntities); // loses life if runs into mob
     checkCollisionX(map);
+
+    mPosition.y += mVelocity.y * deltaTime;
+    checkCollisionY(collidableEntities); // jump on mobs to kill
+    checkCollisionY(map);
 
     checkEdgeCollision(screenWidth);
 
