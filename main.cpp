@@ -103,6 +103,8 @@ void switchToScene(Scene *scene)
     if (gCurrentScene) gCurrentScene->shutdown();
     gCurrentScene = scene;
     gCurrentScene->initialise();
+    
+    printf("current scene: %d\n", (int) gCurrentScene->getState().nextSceneID);
 
     if (gCurrentScene->getState().protagonist != nullptr) 
         gCamera.target = gCurrentScene->getState().protagonist->getPosition();
@@ -201,7 +203,10 @@ void update()
 
         // Scene logic
         if (gCurrentScene == gLevels[START]) lives = maxLives;
-        if (lives <= 0) switchToScene(gLevels[LOSE]);
+        if (lives <= 0 && gCurrentScene != gLevels[LOSE])
+        { 
+            switchToScene(gLevels[LOSE]);
+        }
 
 
         /* –––––––––CAMERA CONTROL––––––––– */

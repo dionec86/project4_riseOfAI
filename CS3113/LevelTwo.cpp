@@ -178,8 +178,10 @@ void LevelTwo::shutdown()
 {
     delete mGameState.protagonist;
     mGameState.protagonist = nullptr;
-    for (Entity* enemy : mGameState.enemies) {
-        delete enemy;
+    for (size_t i = 0; i < mGameState.enemies.size(); i++)
+    {
+        delete mGameState.enemies[0];
+        mGameState.enemies[0] = nullptr;
     }
     delete mGameState.map;
     mGameState.map = nullptr;

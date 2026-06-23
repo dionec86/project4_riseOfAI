@@ -356,7 +356,6 @@ void Entity::render()
         textureArea = { // top-left corner
                         0.0f,
                         0.0f,
-
                         // bottom-right corner (of texture)
                         static_cast<float>(mTexture.width),
                         static_cast<float>(mTexture.height)
