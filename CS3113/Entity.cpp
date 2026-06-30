@@ -252,7 +252,7 @@ void Entity::AILerp(Entity *target, float deltaTime, float lerpFactor)
     if (mPosition.x > mLeftBoundary && mPosition.x < mRightBoundary){
         mPosition.x += (target->getPosition().x - mPosition.x) * lerpFactor * deltaTime;
     } else if (mPosition.x < mLeftBoundary) {mPosition.x = mLeftBoundary + 5.0f;
-    } else if (mPosition.x < mRightBoundary) mPosition.x = mRightBoundary - 5.0f;
+    } else if (mPosition.x > mRightBoundary) mPosition.x = mRightBoundary - 5.0f;
 
     // For later:  switcing L R textures
     if (Vector2Distance(mPosition, target->getPosition()) > 5.0f) {
@@ -312,6 +312,7 @@ void Entity::update(
     resetColliderFlags();
 
     mVelocity.x = mMovement.x * mSpeed;
+    mVelocity.y = mMovement.y * mSpeed;
 
     mVelocity.x += mAcceleration.x * deltaTime;
     mVelocity.y += mAcceleration.y * deltaTime;

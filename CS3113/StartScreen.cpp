@@ -9,7 +9,7 @@ void StartScreen::initialise()
 {
     mGameState.nextSceneID = NO_SCENE;
 
-    mGameState.bgTexture = LoadTexture("assets/game/startScreen.png");
+    mGameState.bgTexture = LoadTexture("assets/spiritedAway/poster.png");
 
     mGameState.bgm = LoadMusicStream("assets/game/Fuzzball Parade.mp3");
     SetMusicVolume(mGameState.bgm, 1.5f);

@@ -1,7 +1,7 @@
 /**
 * Author: Dione Cheung
-* Assignment: Rise of the AI
-* Date due: 2026-06-20, 11:59pm
+* Assignment: Entering Spirited Away
+* Date due: June 30th, 1:00pm
 * I pledge that I have completed this assignment without
 * collaborating with anyone else, in conformance with the
 * NYU School of Engineering Policies and Procedures on
@@ -168,13 +168,19 @@ void processInput()
             gCurrentScene->getState().protagonist->moveLeft();
         else if (IsKeyDown(KEY_D))
             gCurrentScene->getState().protagonist->moveRight();
+        // else 
+        if (IsKeyDown(KEY_W))
+            gCurrentScene->getState().protagonist->moveUp();
+        else if (IsKeyDown(KEY_S))
+            gCurrentScene->getState().protagonist->moveDown();
 
-        if (IsKeyPressed(KEY_W) &&
-            gCurrentScene->getState().protagonist->isCollidingBottom())
-        {
-            gCurrentScene->getState().protagonist->jump();
-            PlaySound(gCurrentScene->getState().jumpSound);
-        }
+        // if (IsKeyPressed(KEY_W)
+            // gCurrentScene->getState().protagonist->isCollidingBottom())
+        // {
+        //     gCurrentScene->getState().protagonist->jump();
+        //     PlaySound(gCurrentScene->getState().jumpSound);
+        // }
+
         if (GetLength(gCurrentScene->getState().protagonist->getMovement()) > 1.0f){
             gCurrentScene->getState().protagonist->normaliseMovement();}
     }
@@ -202,11 +208,11 @@ void update()
         deltaTime -= FIXED_TIMESTEP;
 
         // Scene logic
-        if (gCurrentScene == gLevels[START]) lives = maxLives;
-        if (lives <= 0 && gCurrentScene != gLevels[LOSE])
-        { 
-            switchToScene(gLevels[LOSE]);
-        }
+        // if (gCurrentScene == gLevels[START]) lives = maxLives;
+        // if (lives <= 0 && gCurrentScene != gLevels[LOSE])
+        // { 
+        //     switchToScene(gLevels[LOSE]);
+        // }
 
 
         /* –––––––––CAMERA CONTROL––––––––– */
@@ -243,11 +249,11 @@ void render()
     gCurrentScene->render();
     EndMode2D();
 
-    if (gCurrentScene == gLevels[LEVEL_ONE] || 
-        gCurrentScene == gLevels[LEVEL_TWO] ||
-        gCurrentScene == gLevels[LEVEL_THREE]) {
-            renderLives(&gHeartTexture, lives, 40.0f);
-        }
+    // if (gCurrentScene == gLevels[LEVEL_ONE] || 
+    //     gCurrentScene == gLevels[LEVEL_TWO] ||
+    //     gCurrentScene == gLevels[LEVEL_THREE]) {
+    //         renderLives(&gHeartTexture, lives, 40.0f);
+    //     }
 
     EndDrawing();
 }
