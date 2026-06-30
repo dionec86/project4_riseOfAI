@@ -97,6 +97,15 @@ public:
     //     TextureType textureType, Vector2 spriteSheetDimensions, 
     //     std::map<Direction, std::vector<int>> animationAtlas, 
     //     EntityType entityType);
+    Entity(
+    Vector2                               position,
+    Vector2                               scale,
+    const char                           *textureFilepath,
+    TextureType                           textureType,
+    Vector2                               spriteSheetDimensions,
+    std::map<Direction, std::vector<int>> directionAtlas,
+    EntityType                            entityType
+);
     Entity(Vector2 position, Vector2 scale, const char *textureFilepath, 
         TextureType textureType, Vector2 spriteSheetDimensions, 
         std::map<AnimationState, std::vector<int>> animationAtlas, 

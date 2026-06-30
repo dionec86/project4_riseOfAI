@@ -11,14 +11,10 @@ void StartScreen::initialise()
 
     mGameState.bgTexture = LoadTexture("assets/spiritedAway/poster.png");
 
-    mGameState.bgm = LoadMusicStream("assets/game/Fuzzball Parade.mp3");
-    SetMusicVolume(mGameState.bgm, 1.5f);
-    PlayMusicStream(mGameState.bgm);
 }
 
 void StartScreen::update(float deltaTime)
 {
-    UpdateMusicStream(mGameState.bgm);
 }
 
 void StartScreen::render()
@@ -28,13 +24,5 @@ void StartScreen::render()
 
 void StartScreen::shutdown()
 {
-    UnloadMusicStream(mGameState.bgm);
-    mGameState.bgm = {};
-    UnloadSound(mGameState.jumpSound);
-    mGameState.jumpSound = {};
-    UnloadSound(mGameState.hitSound);
-    mGameState.hitSound = {};
-    UnloadSound(mGameState.keySound);
-    mGameState.keySound = {};
     
 }

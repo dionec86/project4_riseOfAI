@@ -2,7 +2,6 @@
 #define START_SCREEN
 
 #include "LevelThree.h"
-#include "LoseScreen.h"
 #include "WinScreen.h"
 
 

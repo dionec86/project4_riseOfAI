@@ -33,6 +33,7 @@ Scene                     *gCurrentScene = nullptr;
 std::map<SceneID, Scene *> gLevels       = {};
 
 Texture2D gHeartTexture;
+Music bgm;
 
 // Function Declarations
 void switchToScene(Scene *scene);
@@ -114,13 +115,16 @@ void switchToScene(Scene *scene)
 
 void initialise()
 {
-    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Project04 – Rise of AI");
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Entering Spirited Away");
     InitAudioDevice();
 
     gHeartTexture = LoadTexture("assets/game/heart.png");
 
+    bgm = LoadMusicStream("assets/audio/bgm.mp3");
+    SetMusicVolume(bgm, 1.5f);
+    PlayMusicStream(bgm);
+
     gLevels[START] = new StartScreen(ORIGIN, "#faff6c");
-    gLevels[LOSE] = new LoseScreen(ORIGIN, "#303ef6");
     gLevels[WIN] = new WinScreen(ORIGIN, "#43f952");
     gLevels[LEVEL_ONE] = new LevelOne(ORIGIN, "#011627");
     gLevels[LEVEL_TWO] = new LevelTwo(ORIGIN, "#ff0004");
@@ -164,10 +168,14 @@ void processInput()
     */
     if (gCurrentScene->getState().protagonist != nullptr) {
         gCurrentScene->getState().protagonist->resetMovement();
-        if (IsKeyDown(KEY_A))
-            gCurrentScene->getState().protagonist->moveLeft();
-        else if (IsKeyDown(KEY_D))
+        if (IsKeyDown(KEY_A)){
+            gCurrentScene->getState().protagonist->moveLeft(); 
+            PlaySound(gCurrentScene->getState().shuffleSound);
+        }
+        else if (IsKeyDown(KEY_D)){
             gCurrentScene->getState().protagonist->moveRight();
+            PlaySound(gCurrentScene->getState().shuffleSound);
+        }
         // else 
         if (IsKeyDown(KEY_W))
             gCurrentScene->getState().protagonist->moveUp();
@@ -204,6 +212,7 @@ void update()
 
     while (deltaTime >= FIXED_TIMESTEP)
     {
+        UpdateMusicStream(bgm);
         gCurrentScene->update(FIXED_TIMESTEP);
         deltaTime -= FIXED_TIMESTEP;
 
@@ -260,6 +269,7 @@ void render()
 
 void shutdown()
 {
+    UnloadMusicStream(bgm);
     for (std::pair<const SceneID, Scene *> &entry : gLevels)
         delete entry.second;
     gLevels.clear();

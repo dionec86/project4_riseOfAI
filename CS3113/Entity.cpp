@@ -7,7 +7,7 @@ Entity::Entity()
       mColliderDimensions{ DEFAULT_SIZE, DEFAULT_SIZE },
       mTexture{}, mTextureType{ SINGLE }, mAngle{ 0.0f },
       mSpriteSheetDimensions{}, mDirection{ RIGHT }, mAnimationState{ IDLEA }, 
-      mAnimationAtlas{ {} }, mAnimationIndices{}, mFrameSpeed{ 0 },
+      mDirectionAtlas{ {} }, mAnimationAtlas{ {} }, mAnimationIndices{}, mFrameSpeed{ 0 },
       mEntityType{ NONE }
 {}
 
@@ -20,9 +20,30 @@ Entity::Entity(
     : mPosition{ position }, mVelocity{ 0.0f, 0.0f },
       mAcceleration{ 0.0f, 0.0f }, mScale{ scale }, mMovement{ 0.0f, 0.0f },
       mColliderDimensions{ scale }, mTexture{ LoadTexture(textureFilepath) },
-      mTextureType{ SINGLE }, mDirection{ RIGHT }, mAnimationState{ IDLEA }, mAnimationAtlas{ {} },
+      mTextureType{ SINGLE }, mDirection{ RIGHT }, mAnimationState{ IDLEA }, 
+      mDirectionAtlas{ {} }, mAnimationAtlas{ {} },
       mAnimationIndices{}, mFrameSpeed{ 0 }, mSpeed{ DEFAULT_SPEED },
       mAngle{ 0.0f }, mEntityType{ entityType }
+{}
+
+Entity::Entity(
+    Vector2                               position,
+    Vector2                               scale,
+    const char                           *textureFilepath,
+    TextureType                           textureType,
+    Vector2                               spriteSheetDimensions,
+    std::map<Direction, std::vector<int>> directionAtlas,
+    EntityType                            entityType
+)
+    : mPosition{ position }, mVelocity{ 0.0f, 0.0f },
+      mAcceleration{ 0.0f, 0.0f }, mMovement{ 0.0f, 0.0f }, mScale{ scale },
+      mColliderDimensions{ scale }, mTexture{ LoadTexture(textureFilepath) },
+      mTextureType{ ATLAS }, mSpriteSheetDimensions{ spriteSheetDimensions },
+      mDirectionAtlas{ directionAtlas }, mAnimationAtlas{ {} },
+      mDirection{ LEFT }, mAnimationState{ IDLEA }, 
+      mAnimationIndices{ directionAtlas.at(LEFT) },
+      mFrameSpeed{ DEFAULT_FRAME_SPEED }, mAngle{ 0.0f },
+      mSpeed{ DEFAULT_SPEED }, mEntityType{ entityType }
 {}
 
 Entity::Entity(
@@ -38,7 +59,7 @@ Entity::Entity(
       mAcceleration{ 0.0f, 0.0f }, mMovement{ 0.0f, 0.0f }, mScale{ scale },
       mColliderDimensions{ scale }, mTexture{ LoadTexture(textureFilepath) },
       mTextureType{ ATLAS }, mSpriteSheetDimensions{ spriteSheetDimensions },
-      mAnimationAtlas{ animationAtlas }, mDirection{ RIGHT }, mAnimationState{ IDLEA }, 
+      mAnimationAtlas{ animationAtlas }, mDirection{ LEFT }, mAnimationState{ IDLEA }, 
       mAnimationIndices{ animationAtlas.at(IDLEA) },
       mFrameSpeed{ DEFAULT_FRAME_SPEED }, mAngle{ 0.0f },
       mSpeed{ DEFAULT_SPEED }, mEntityType{ entityType }
@@ -214,8 +235,8 @@ bool Entity::isColliding(Entity *other) const
 
 void Entity::animate(float deltaTime)
 {
-    // mAnimationIndices = mAnimationAtlas.at(mDirection);
-    mAnimationIndices = mAnimationAtlas.at(mAnimationState);
+    mAnimationIndices = mDirectionAtlas.at(mDirection);
+    // mAnimationIndices = mAnimationAtlas.at(mAnimationState);
 
     mAnimationTime        += deltaTime;
     float secondsPerFrame  = 1.0f / mFrameSpeed;
@@ -336,7 +357,7 @@ void Entity::update(
     checkCollisionY(collidableEntities); // jump on mobs to kill
     checkCollisionY(map);
 
-    checkEdgeCollision(screenWidth);
+    // checkEdgeCollision(screenWidth);
 
     // if (mTextureType == ATLAS && GetLength(mMovement) != 0 &&
     if (mTextureType == ATLAS )

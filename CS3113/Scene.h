@@ -7,14 +7,11 @@ struct GameState
 {
     Entity* protagonist = nullptr;
     Entity* key;
-    std::vector<Entity*> enemies;
+    std::vector<Entity*> objects;
     Map    *map;
     Texture2D bgTexture;
 
-    Sound jumpSound = LoadSound("assets/game/jump.mp3");
-    Sound hitSound = LoadSound("assets/game/hit.mp3");
-    Sound keySound = LoadSound("assets/game/bling.mp3");
-    Music bgm;
+    Sound shuffleSound = LoadSound("assets/audio/shuffle.mp3");
 
     SceneID nextSceneID;
 };

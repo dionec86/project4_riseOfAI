@@ -9,16 +9,12 @@ void WinScreen::initialise()
 {
     mGameState.nextSceneID = NO_SCENE;
 
-    mGameState.bgTexture = LoadTexture("assets/game/winScreen.png");
+    mGameState.bgTexture = LoadTexture("assets/spiritedAway/finale.png");
 
-    mGameState.bgm = LoadMusicStream("assets/game/Fuzzball Parade.mp3");
-    SetMusicVolume(mGameState.bgm, 1.5f);
-    PlayMusicStream(mGameState.bgm);
 }
 
 void WinScreen::update(float deltaTime)
 {
-    UpdateMusicStream(mGameState.bgm);
 }
 
 void WinScreen::render()
@@ -28,13 +24,4 @@ void WinScreen::render()
 
 void WinScreen::shutdown()
 {
-    UnloadMusicStream(mGameState.bgm);
-    mGameState.bgm = {};
-    UnloadSound(mGameState.jumpSound);
-    mGameState.jumpSound = {};
-    UnloadSound(mGameState.hitSound);
-    mGameState.hitSound = {};
-    UnloadSound(mGameState.keySound);
-    mGameState.keySound = {};
-    
 }

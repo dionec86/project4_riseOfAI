@@ -13,10 +13,6 @@ void LevelTwo::initialise()
 
     mGameState.bgTexture = LoadTexture("assets/spiritedAway/foodStall.png");
 
-    mGameState.bgm = LoadMusicStream("assets/game/Fuzzball Parade.mp3");
-    SetMusicVolume(mGameState.bgm, 1.5f);
-    PlayMusicStream(mGameState.bgm);
-
     /*
         ----------- MAP -----------
     */
@@ -33,22 +29,24 @@ void LevelTwo::initialise()
         ----------- PROTAGONIST -----------
     */
 
-    std::map<AnimationState, std::vector<int>> basketAnimationAtlas = {
-        { IDLEA,    { 4, 5} },
-        { MOVING, { 0, 1, 2, 3} },
-        { JUMPING, { 0 } },
-        { HIT,     { 6, 7 } },
+    std::map<Direction, std::vector<int>> spriteAnimationAtlas = {
+        { LEFT,    {0, 1, 2, 3} },
+        { RIGHT, { 4, 5, 6, 7} },
+        { UP, {8, 9, 10, 11} },
+        { DOWN, {0, 1, 2, 3} },
     };
-
-    // Assets from @see https://sscary.itch.io/the-adventurer-female
+    
     mGameState.protagonist = new Entity(
-        { spawnPoint.x, spawnPoint.y}, // position
-        { 30.0f, 30.0f },                         // scale
-        "assets/spiritedAway/sprite.png",                      // texture file address
+        { spawnPoint.x, spawnPoint.y }, // position
+        { 35.0f, 40.0f },                         // scale
+        "assets/spiritedAway/spriteSheet.png",                      // texture file address
+        ATLAS,                                       // single image or atlas?
+        { 3, 4 },                                    // atlas dimensions
+        spriteAnimationAtlas,                       // actual atlas
         PLAYER                                       // entity type
     );
 
-    mGameState.protagonist->setJumpingPower(500.0f);
+    // mGameState.protagonist->setJumpingPower(500.0f);
     mGameState.protagonist->setColliderDimensions(
         { mGameState.protagonist->getScale().x,
           mGameState.protagonist->getScale().y }
@@ -60,16 +58,14 @@ void LevelTwo::initialise()
 
 void LevelTwo::update(float deltaTime)
 {
-    UpdateMusicStream(mGameState.bgm);
-
     mGameState.protagonist->update(
         deltaTime,                  // delta time / fixed timestep
         nullptr,                    // player
         mGameState.map,             // map
-        mGameState.enemies,        // collidable entities
+        mGameState.objects,        // collidable entities
         (LEVEL_WIDTH * TILE_DIMENSION)
     );
-    for (Entity* enemy : mGameState.enemies) {
+    for (Entity* enemy : mGameState.objects) {
         enemy->update(
             deltaTime,                  // delta time / fixed timestep
             mGameState.protagonist,     // player
@@ -79,17 +75,15 @@ void LevelTwo::update(float deltaTime)
         );
     }
 
-    if (mGameState.protagonist->getPosition().y > END_GAME_THRESHOLD)
+    if (mGameState.protagonist->getPosition().x < 0)
     {
-        --lives;
-        mGameState.protagonist->setPosition(spawnPoint);
-        PlaySound(mGameState.hitSound);
+        mGameState.nextSceneID = LEVEL_ONE;
     }
-    // if (mGameState.protagonist->getPosition().y < 0)
-    // {
-    //     PlaySound(mGameState.keySound);
-    //     mGameState.nextSceneID = LEVEL_THREE;
-    // }
+    if (mGameState.protagonist->getPosition().x > GetScreenWidth())
+    {
+        mGameState.nextSceneID = LEVEL_THREE;
+    }
+
 }
 
 void LevelTwo::render()
@@ -97,7 +91,7 @@ void LevelTwo::render()
     ClearBackground(ColorFromHex(mBGColourHexCode));
 
     mGameState.protagonist->render();
-    for (Entity* enemy : mGameState.enemies) {
+    for (Entity* enemy : mGameState.objects) {
         enemy->render();
     }
     // mGameState.map->render();
@@ -107,21 +101,15 @@ void LevelTwo::shutdown()
 {
     delete mGameState.protagonist;
     mGameState.protagonist = nullptr;
-    for (size_t i = 0; i < mGameState.enemies.size(); i++)
+    for (size_t i = 0; i < mGameState.objects.size(); i++)
     {
-        delete mGameState.enemies[0];
-        mGameState.enemies[0] = nullptr;
+        delete mGameState.objects[0];
+        mGameState.objects[0] = nullptr;
     }
     delete mGameState.map;
     mGameState.map = nullptr;
 
-    UnloadMusicStream(mGameState.bgm);
-    mGameState.bgm = {};
-    UnloadSound(mGameState.jumpSound);
-    mGameState.jumpSound = {};
-    UnloadSound(mGameState.hitSound);
-    mGameState.hitSound = {};
-    UnloadSound(mGameState.keySound);
-    mGameState.keySound = {};
+    UnloadSound(mGameState.shuffleSound);
+    mGameState.shuffleSound = {};
     
 }
